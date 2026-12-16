@@ -42,8 +42,26 @@ public class SovereignArcaneOrb : ModProjectile
         // its owning client. This prevents server/remote-client target drift.
         if (Projectile.owner == Main.myPlayer)
         {
+            // Keep a valid locked target unless another NPC is at least
+            // 20% closer. Rapid switching between adjacent enemies would
+            // otherwise flood the network with target-change updates.
             NPC nearest = null;
             float bestDistanceSq = 300f * 300f;
+            int lockedIndex = (int)Projectile.ai[0] - 1;
+            if (lockedIndex >= 0 && lockedIndex < Main.maxNPCs)
+            {
+                NPC locked = Main.npc[lockedIndex];
+                float lockedDistanceSq = Vector2.DistanceSquared(locked.Center, Projectile.Center);
+                if (locked.CanBeChasedBy(Projectile) &&
+                    lockedDistanceSq < 340f * 340f &&
+                    Collision.CanHitLine(Projectile.position, Projectile.width, Projectile.height,
+                        locked.position, locked.width, locked.height))
+                {
+                    nearest = locked;
+                    bestDistanceSq = lockedDistanceSq * 0.64f;
+                }
+            }
+
             foreach (NPC npc in Main.ActiveNPCs)
             {
                 if (!npc.CanBeChasedBy(Projectile))

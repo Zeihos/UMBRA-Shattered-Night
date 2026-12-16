@@ -19,6 +19,11 @@ assert "npc.CanBeChasedBy(Projectile)" in orb
 assert "Projectile.ai[0] = nextTarget;" in orb
 assert orb.count("Projectile.netUpdate = true;") >= 2
 assert "Projectile.localAI[0] >= 12f" in orb
+assert "int lockedIndex = (int)Projectile.ai[0] - 1;" in orb
+assert "lockedIndex < Main.maxNPCs" in orb
+assert "locked.CanBeChasedBy(Projectile)" in orb
+assert "bestDistanceSq = lockedDistanceSq * 0.64f;" in orb
+assert orb.index("int lockedIndex") < orb.index("foreach (NPC npc in Main.ActiveNPCs)")
 assert "Projectile.usesLocalNPCImmunity = true;" in orb
 assert "Projectile.localNPCHitCooldown = 20;" in orb
 assert "Projectile.hostile = false;" in orb
