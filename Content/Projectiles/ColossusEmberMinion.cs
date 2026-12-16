@@ -3,6 +3,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using UmbraShatteredNight.Content.Buffs;
+using UmbraShatteredNight.Content.Systems;
 namespace UmbraShatteredNight.Content.Projectiles;
 public class ColossusEmberMinion : ModProjectile {
     public override void SetDefaults() {
@@ -23,16 +24,7 @@ public class ColossusEmberMinion : ModProjectile {
             return;
         }
         Projectile.timeLeft = 2;
-        NPC target = null; float maxDistance = 650f;
-        if (owner.HasMinionAttackTargetNPC && owner.MinionAttackTargetNPC >= 0 && owner.MinionAttackTargetNPC < Main.maxNPCs) {
-            NPC marked = Main.npc[owner.MinionAttackTargetNPC];
-            if (marked.CanBeChasedBy() && Vector2.Distance(owner.Center, marked.Center) < 1000f) target = marked;
-        }
-        if (target == null) foreach (NPC candidate in Main.npc) {
-            if (!candidate.CanBeChasedBy()) continue;
-            float distance = Vector2.Distance(candidate.Center, Projectile.Center);
-            if (distance < maxDistance) { maxDistance = distance; target = candidate; }
-        }
+        NPC target = UMBRAMinionTargeting.FindTarget(Projectile, owner, 650f);
         Vector2 destination = target != null ? target.Center : owner.Center + new Vector2(-48f * owner.direction, -65f);
         Vector2 delta = destination - Projectile.Center;
         float speed = target != null ? 15f : 10f;

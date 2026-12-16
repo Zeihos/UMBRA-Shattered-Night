@@ -3,6 +3,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using UmbraShatteredNight.Content.Buffs;
+using UmbraShatteredNight.Content.Systems;
 
 namespace UmbraShatteredNight.Content.Projectiles;
 
@@ -25,20 +26,7 @@ public class OverlordInfernoMinion : ModProjectile {
             Projectile.Kill(); return;
         }
         Projectile.timeLeft = 2;
-        NPC target = null;
-        if (owner.HasMinionAttackTargetNPC && owner.MinionAttackTargetNPC >= 0 && owner.MinionAttackTargetNPC < Main.maxNPCs) {
-            NPC marked = Main.npc[owner.MinionAttackTargetNPC];
-            if (marked.CanBeChasedBy() && Vector2.DistanceSquared(owner.Center, marked.Center) < 1000f * 1000f)
-                target = marked;
-        }
-        if (target == null) {
-            float closest = 700f * 700f;
-            foreach (NPC npc in Main.npc) {
-                if (!npc.CanBeChasedBy()) continue;
-                float distance = Vector2.DistanceSquared(Projectile.Center, npc.Center);
-                if (distance < closest) { closest = distance; target = npc; }
-            }
-        }
+        NPC target = UMBRAMinionTargeting.FindTarget(Projectile, owner, 700f);
         Vector2 destination = target != null ? target.Center : owner.Center + new Vector2(-56f * owner.direction, -70f);
         Vector2 direction = destination - Projectile.Center;
         float speed = target != null ? 17f : 10f;

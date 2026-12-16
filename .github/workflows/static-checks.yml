@@ -54,3 +54,5 @@ jobs:
         run: python scripts/validate_miniboss_sync.py
       - name: Validate projectile ownership and minion hit immunity
         run: python scripts/validate_projectile_network.py
+      - name: Validate minion target selection and network ownership
+        run: python scripts/validate_minion_targeting.py

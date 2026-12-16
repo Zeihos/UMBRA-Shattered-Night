@@ -33,13 +33,11 @@ for needle in (
     "Projectile.minion = true;",
     "Projectile.usesLocalNPCImmunity = true;",
     "Projectile.localNPCHitCooldown = 22;",
-    "owner.HasMinionAttackTargetNPC",
-    "owner.MinionAttackTargetNPC < Main.maxNPCs",
-    "designated.CanBeChasedBy(Projectile)",
     "owner.HasBuff(ModContent.BuffType<VoidMinionBuff>())",
     "Projectile.timeLeft = 2;",
     "Projectile.owner == Main.myPlayer &&",
     "Projectile.netUpdate = true;",
+    "UMBRAMinionTargeting.FindTarget(Projectile, owner, 560f)",
 ):
     assert needle in void, f"VoidMinion regression: {needle}"
 

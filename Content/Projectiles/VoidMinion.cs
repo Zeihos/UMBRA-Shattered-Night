@@ -3,6 +3,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using UmbraShatteredNight.Content.Buffs;
+using UmbraShatteredNight.Content.Systems;
 
 namespace UmbraShatteredNight.Content.Projectiles;
 
@@ -45,35 +46,7 @@ public class VoidMinion : ModProjectile
         }
 
         Projectile.timeLeft = 2;
-        NPC target = null;
-
-        // Prioritise the owner's designated summon target when it is valid.
-        if (owner.HasMinionAttackTargetNPC &&
-            owner.MinionAttackTargetNPC >= 0 &&
-            owner.MinionAttackTargetNPC < Main.maxNPCs)
-        {
-            NPC designated = Main.npc[owner.MinionAttackTargetNPC];
-            if (designated.CanBeChasedBy(Projectile) &&
-                Vector2.DistanceSquared(owner.Center, designated.Center) < 1000f * 1000f)
-                target = designated;
-        }
-
-        if (target == null)
-        {
-            float nearestDistanceSq = 560f * 560f;
-            foreach (NPC npc in Main.ActiveNPCs)
-            {
-                if (!npc.CanBeChasedBy(Projectile))
-                    continue;
-
-                float distanceSq = Vector2.DistanceSquared(Projectile.Center, npc.Center);
-                if (distanceSq < nearestDistanceSq)
-                {
-                    nearestDistanceSq = distanceSq;
-                    target = npc;
-                }
-            }
-        }
+        NPC target = UMBRAMinionTargeting.FindTarget(Projectile, owner, 560f);
 
         Vector2 destination = target != null ? target.Center :
             owner.Center + new Vector2(owner.direction * 48f, -58f);
