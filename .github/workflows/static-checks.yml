@@ -52,3 +52,5 @@ jobs:
         run: python scripts/validate_late_boss_attacks.py
       - name: Validate mini-boss target switching and attack sync
         run: python scripts/validate_miniboss_sync.py
+      - name: Validate projectile ownership and minion hit immunity
+        run: python scripts/validate_projectile_network.py

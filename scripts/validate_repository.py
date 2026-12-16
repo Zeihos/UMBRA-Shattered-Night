@@ -13,6 +13,7 @@ for name in ('README.md','CHANGELOG.md','docs/INSTALL.md','docs/DEVELOPMENT.md',
 assert version in (root/'README.md').read_text(encoding='utf-8')
 assert f'## {version} ' in (root/'CHANGELOG.md').read_text(encoding='utf-8')
 assert version in (root/'docs/ROADMAP.md').read_text(encoding='utf-8')
+assert version in (root/'docs/PROGRESSION.md').read_text(encoding='utf-8')
 for old in ('scripts/visual_polish.py','scripts/.visual-063-applied',
             '.github/workflows/visual-polish.yml'):
     assert not (root/old).exists(), f'Obsolete asset: {old}'

@@ -5,10 +5,13 @@ using Terraria.ModLoader;
 
 namespace UmbraShatteredNight.Content.Projectiles;
 
-// Distinct magic projectile with limited target seeking, separate from hostile boss attacks.
+/// <summary>
+/// Owner-authoritative homing orb. Remote peers and the dedicated server
+/// receive movement updates instead of calculating potentially different
+/// targets from their local NPC positions.
+/// </summary>
 public class SovereignArcaneOrb : ModProjectile
 {
-    // Cache actual movement history for accurate client-side afterimages.
     public override void SetStaticDefaults()
     {
         ProjectileID.Sets.TrailCacheLength[Type] = 7;
@@ -34,26 +37,59 @@ public class SovereignArcaneOrb : ModProjectile
     {
         Projectile.rotation += 0.2f;
         Lighting.AddLight(Projectile.Center, 0.4f, 0.18f, 0.75f);
-        NPC closest = null;
-        float maxDistanceSq = 300f * 300f;
-        foreach (NPC npc in Main.ActiveNPCs)
+
+        // In multiplayer a player-owned friendly projectile is steered only by
+        // its owning client. This prevents server/remote-client target drift.
+        if (Projectile.owner == Main.myPlayer)
         {
-            if (!npc.CanBeChasedBy(Projectile)) continue;
-            float distanceSq = Vector2.DistanceSquared(npc.Center, Projectile.Center);
-            if (distanceSq < maxDistanceSq && Collision.CanHitLine(Projectile.position, Projectile.width, Projectile.height, npc.position, npc.width, npc.height))
+            NPC nearest = null;
+            float bestDistanceSq = 300f * 300f;
+            foreach (NPC npc in Main.ActiveNPCs)
             {
-                maxDistanceSq = distanceSq;
-                closest = npc;
+                if (!npc.CanBeChasedBy(Projectile))
+                    continue;
+
+                float distanceSq = Vector2.DistanceSquared(npc.Center, Projectile.Center);
+                if (distanceSq >= bestDistanceSq ||
+                    !Collision.CanHitLine(Projectile.position, Projectile.width, Projectile.height,
+                        npc.position, npc.width, npc.height))
+                    continue;
+
+                bestDistanceSq = distanceSq;
+                nearest = npc;
             }
+
+            // ai[0] is serialized by tModLoader: zero means no target,
+            // otherwise it holds the target NPC index plus one.
+            int nextTarget = nearest == null ? 0 : nearest.whoAmI + 1;
+            if (Projectile.ai[0] != nextTarget)
+            {
+                Projectile.ai[0] = nextTarget;
+                Projectile.netUpdate = true;
+            }
+
+            if (nearest != null)
+            {
+                Vector2 desired = (nearest.Center - Projectile.Center)
+                    .SafeNormalize(Vector2.UnitY) * 15f;
+                Projectile.velocity = Vector2.Lerp(Projectile.velocity, desired, 0.045f);
+
+                // Homing curves change velocity continuously. Send a bounded
+                // update every 12 ticks, plus immediate target-change updates.
+                if (++Projectile.localAI[0] >= 12f)
+                {
+                    Projectile.localAI[0] = 0f;
+                    Projectile.netUpdate = true;
+                }
+            }
+            else
+                Projectile.localAI[0] = 0f;
         }
-        if (closest != null)
-        {
-            Vector2 desired = (closest.Center - Projectile.Center).SafeNormalize(Vector2.UnitY) * 15f;
-            Projectile.velocity = Vector2.Lerp(Projectile.velocity, desired, 0.045f);
-        }
+
         if (!Main.dedServ && Main.rand.NextBool(4))
         {
-            int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.PurpleTorch);
+            int dust = Dust.NewDust(Projectile.position, Projectile.width,
+                Projectile.height, DustID.PurpleTorch);
             Main.dust[dust].noGravity = true;
             Main.dust[dust].velocity *= 0.3f;
         }

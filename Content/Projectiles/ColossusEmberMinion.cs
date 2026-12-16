@@ -38,7 +38,7 @@ public class ColossusEmberMinion : ModProjectile {
         float speed = target != null ? 15f : 10f;
         if (delta.LengthSquared() > 20f * 20f) Projectile.velocity = Vector2.Lerp(Projectile.velocity, delta.SafeNormalize(Vector2.Zero) * speed, .10f);
         else Projectile.velocity *= .89f;
-        if (Vector2.DistanceSquared(Projectile.Center, owner.Center) > 1500f * 1500f) {
+        if (Projectile.owner == Main.myPlayer && Vector2.DistanceSquared(Projectile.Center, owner.Center) > 1500f * 1500f) {
             Projectile.Center = owner.Center; Projectile.netUpdate = true;
         }
         Projectile.rotation += .045f;
